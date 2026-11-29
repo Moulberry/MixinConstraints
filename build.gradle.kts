@@ -38,6 +38,16 @@ val neoforge: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output
 }
 
+val neoforgeV3: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+    compileClasspath += neoforge.output
+}
+
+val neoforgeV10: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output
+    compileClasspath += neoforge.output
+}
+
 dependencies {
     compileOnly("org.spongepowered:mixin:0.8.5")
     compileOnly("org.ow2.asm:asm-tree:9.7")
@@ -50,12 +60,23 @@ dependencies {
     "forgeImplementation"("net.minecraftforge:fmlcore:1.20.1-47.3.27")
 
     "neoforgeImplementation"("net.neoforged.fancymodloader:loader:3.0.13")
+    "neoforgeV3Implementation"("net.neoforged.fancymodloader:loader:3.0.13")
+
+    "neoforgeV10Implementation"("net.neoforged.fancymodloader:loader:10.0.8")
+}
+
+tasks.named<JavaCompile>("compileNeoforgeV10Java") {
+    javaCompiler.set(javaToolchains.compilerFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
 }
 
 tasks.jar {
     from(fabric.output)
     from(forge.output)
     from(neoforge.output)
+    from(neoforgeV3.output)
+    from(neoforgeV10.output)
     manifest {
         attributes(
             "FMLModType" to "GAMELIBRARY",

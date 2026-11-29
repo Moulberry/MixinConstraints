@@ -84,7 +84,7 @@ unimined.minecraft(forge) {
 
 unimined.minecraft(neoforge) {
     combineWith(sourceSets["main"])
-    combineWith(rootProject.sourceSets["neoforge"])
+    combineWith(rootProject.sourceSets["neoforgeV3"])
 
     neoForge {
         loader("119")

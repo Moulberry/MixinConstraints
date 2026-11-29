@@ -8,10 +8,13 @@ import org.apache.maven.artifact.versioning.ArtifactVersion;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
 import org.apache.maven.artifact.versioning.Restriction;
 
-public class NeoForgeAbstractionsImpl extends Abstractions {
-    @Override
-    protected boolean isDevEnvironment() {
-        return !FMLLoader.isProduction();
+public abstract class NeoForgeAbstractionsImpl extends Abstractions {
+    private final String minFmlVersion;
+    private final String maxFmlVersion;
+
+    protected NeoForgeAbstractionsImpl(String minFmlVersion, String maxFmlVersion) {
+        this.minFmlVersion = minFmlVersion;
+        this.maxFmlVersion = maxFmlVersion;
     }
 
     @Override
@@ -36,5 +39,16 @@ public class NeoForgeAbstractionsImpl extends Abstractions {
     @Override
     public String getPlatformName() {
         return "NeoForge";
+    }
+
+    @Override
+    protected boolean canLoadAbstraction() {
+        String implementationVersion = FMLLoader.class.getPackage().getImplementationVersion();
+
+        if (implementationVersion != null) {
+            return this.isVersionInRange(implementationVersion, this.minFmlVersion, this.maxFmlVersion, true, false);
+        }
+
+        return false;
     }
 }
