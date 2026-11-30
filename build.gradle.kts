@@ -65,9 +65,12 @@ dependencies {
     "neoforgeV10Implementation"("net.neoforged.fancymodloader:loader:10.0.8")
 }
 
-tasks.named<JavaCompile>("compileNeoforgeV10Java") {
+tasks.withType<JavaCompile>().configureEach {
+    val version = if (name == "compileNeoforgeV10Java") 21 else 17
+
+    options.release.set(version)
     javaCompiler.set(javaToolchains.compilerFor {
-        languageVersion.set(JavaLanguageVersion.of(21))
+        languageVersion.set(JavaLanguageVersion.of(version))
     })
 }
 
