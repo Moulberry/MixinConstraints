@@ -30,9 +30,15 @@ public abstract class Abstractions {
             }
 
             if (doesClassExist("net.neoforged.fml.loading.FMLLoader")) {
-                Abstractions instance = tryLoadAbstractionsFromClassname("com.moulberry.mixinconstraints.NeoForgeAbstractionsImpl");
-                if (instance != null) {
-                    abstractions.add(instance);
+                for (String className : List.of(
+                    "com.moulberry.mixinconstraints.NeoForgeV10AbstractionsImpl",
+                    "com.moulberry.mixinconstraints.NeoForgeV3AbstractionsImpl"
+                )) {
+                    Abstractions instance = tryLoadAbstractionsFromClassname(className);
+                    if (instance != null) {
+                        abstractions.add(instance);
+                        break;
+                    }
                 }
             }
             if (doesClassExist("net.minecraftforge.fml.loading.FMLLoader")) {
@@ -57,8 +63,13 @@ public abstract class Abstractions {
 
     private static Abstractions tryLoadAbstractionsFromClassname(String name) {
         try {
-            return Class.forName(name).asSubclass(Abstractions.class).getDeclaredConstructor().newInstance();
-        } catch (Exception e) {
+            Abstractions abstractions = Class.forName(name).asSubclass(Abstractions.class).getDeclaredConstructor().newInstance();
+
+            if (!abstractions.canLoadAbstraction())
+                return null;
+
+            return abstractions;
+        } catch (Exception | UnsupportedClassVersionError e) {
             MixinConstraints.LOGGER.error("Failed to load {}", name, e);
             return null;
         }
@@ -97,4 +108,8 @@ public abstract class Abstractions {
     protected abstract String getModVersion(String modId);
     protected abstract boolean isVersionInRange(String version, String minVersion, String maxVersion, boolean minInclusive, boolean maxInclusive);
     protected abstract String getPlatformName();
+
+    protected boolean canLoadAbstraction() {
+        return true;
+    }
 }
